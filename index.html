@@ -1,0 +1,1017 @@
+﻿<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Интервальный таймер</title>
+    <style>
+      :root {
+        --bg0: #070912;
+        --bg1: #0b1226;
+        --card: rgba(255, 255, 255, 0.06);
+        --stroke: rgba(255, 255, 255, 0.12);
+        --text: rgba(255, 255, 255, 0.86);
+        --muted: rgba(255, 255, 255, 0.62);
+
+        --blue: #2f6bff;
+        --blue2: #1b3cff;
+        --red: #ff2b4a;
+
+        --shadow2: 0 10px 30px rgba(0, 0, 0, 0.4);
+
+        --radius-lg: 22px;
+        --radius-md: 14px;
+        --radius-sm: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(
+            900px circle at 20% -10%,
+            rgba(47, 107, 255, 0.28),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px circle at 90% 10%,
+            rgba(255, 43, 74, 0.16),
+            transparent 55%
+          ),
+          linear-gradient(180deg, var(--bg0), var(--bg1));
+        color: var(--text);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Arial,
+          sans-serif;
+        padding: 18px;
+        display: flex;
+        justify-content: center;
+
+        overflow: hidden;
+      }
+
+      .wrap {
+        width: 700px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 0;
+      }
+
+      header {
+        padding: 18px 18px;
+        border-radius: var(--radius-lg);
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.07),
+          rgba(255, 255, 255, 0.04)
+        );
+        border: 1px solid var(--stroke);
+        box-shadow: var(--shadow2);
+        position: relative;
+        overflow: hidden;
+      }
+
+      header:before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        background:
+          radial-gradient(
+            600px circle at 10% 0%,
+            rgba(47, 107, 255, 0.25),
+            transparent 60%
+          ),
+          radial-gradient(
+            550px circle at 90% 10%,
+            rgba(255, 43, 74, 0.16),
+            transparent 60%
+          );
+        opacity: 0.9;
+        pointer-events: none;
+      }
+
+      header > * {
+        position: relative;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 0.2px;
+        text-align: center;
+      }
+
+      .panel {
+        width: 100%;
+        border-radius: var(--radius-lg);
+        background: var(--card);
+        border: 1px solid var(--stroke);
+        box-shadow: var(--shadow2);
+        padding: 16px;
+      }
+
+      .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .row > label {
+        flex: 1;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      input[type="number"] {
+        width: 100%;
+        height: 44px;
+        padding: 0 66px 0 12px;
+        font-size: 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(0, 0, 0, 0.18);
+        color: var(--text);
+        outline: none;
+        -moz-appearance: textfield;
+        appearance: textfield;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      input[type="number"]:focus {
+        border-color: rgba(47, 107, 255, 0.7);
+        box-shadow: 0 0 0 4px rgba(47, 107, 255, 0.18);
+      }
+
+      input[type="number"]::-webkit-outer-spin-button,
+      input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      .field {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .field .unit {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 13px;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        flex: 1;
+      }
+
+      .actions button {
+        flex: 1;
+        min-width: 100px;
+        height: 44px;
+        padding: 0 24px;
+        font-size: 14px;
+      }
+
+      button {
+        padding: 10px 14px;
+        cursor: pointer;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        font-weight: 650;
+        transition:
+          transform 0.06s ease,
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+        user-select: none;
+      }
+
+      button:hover {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+
+      button:active {
+        transform: translateY(1px);
+      }
+
+      #startBtn {
+        background: linear-gradient(
+          180deg,
+          rgba(47, 107, 255, 0.24),
+          rgba(47, 107, 255, 0.12)
+        );
+        border-color: rgba(47, 107, 255, 0.45);
+      }
+
+      #stopBtn {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 43, 74, 0.18),
+          rgba(255, 43, 74, 0.08)
+        );
+        border-color: rgba(255, 43, 74, 0.35);
+      }
+
+      .soundBlock {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .iconBtn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        line-height: 1;
+        border-radius: 50%;
+      }
+
+      .volume {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .volume .iconBtn {
+        flex: none;
+      }
+
+      .sliderWrap {
+        position: relative;
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-width: 0;
+      }
+
+      .ticks {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        top: 14px;
+        height: 5px;
+        pointer-events: none;
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.35) 0,
+          rgba(255, 255, 255, 0.35) 1.5px,
+          transparent 1.5px,
+          transparent 5%
+        );
+      }
+
+      .ticks::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 1.5px;
+        background: rgba(255, 255, 255, 0.35);
+      }
+
+      .volume input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          var(--blue) 0%,
+          var(--blue) var(--vol, 70%),
+          rgba(255, 255, 255, 0.16) var(--vol, 70%),
+          rgba(255, 255, 255, 0.16) 100%
+        );
+        outline: none;
+        cursor: pointer;
+        transition: box-shadow 0.15s ease;
+      }
+
+      .volume input[type="range"]:focus-visible {
+        box-shadow: 0 0 0 4px rgba(47, 107, 255, 0.18);
+      }
+
+      .volume input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        border: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        transition: transform 0.1s ease;
+      }
+
+      .volume input[type="range"]::-webkit-slider-thumb:active {
+        transform: scale(1.15);
+      }
+
+      .volume input[type="range"]::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        border: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      }
+
+      .volume input[type="range"]::-moz-range-track {
+        height: 6px;
+        border-radius: 999px;
+        background: transparent;
+      }
+
+      .volume .volValue {
+        min-width: 38px;
+        text-align: right;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .volume.is-disabled {
+        opacity: 0.45;
+      }
+
+      .signalRow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .signalRow .signalLabel {
+        flex: none;
+      }
+
+      .signalRow select {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 34px 8px 12px; /* справа место под свою стрелку */
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background:
+          url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='rgba(255,255,255,0.55)' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+            no-repeat right 12px center,
+          rgba(0, 0, 0, 0.18);
+        background-size: 10px 6px, auto;
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        text-overflow: ellipsis;
+        transition:
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .signalRow select:hover {
+        border-color: rgba(255, 255, 255, 0.28);
+        background-color: rgba(255, 255, 255, 0.04);
+      }
+
+      .signalRow select option {
+        background: #0b1226;
+        color: var(--text);
+      }
+
+      .signalRow button {
+        flex: none;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+
+      .right {
+        padding: 25px;
+        flex: 1;
+        display: flex;
+        min-height: 0;
+      }
+
+      .countdownWrap {
+        margin-top: 12px;
+        padding: 14px 14px;
+        border-radius: var(--radius-md);
+        background: rgba(0, 0, 0, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+      }
+
+      .countdown {
+        font-size: clamp(22px, 3vw, 28px);
+        font-weight: 850;
+        letter-spacing: 0.5px;
+        text-align: center;
+      }
+
+      .orbWrap {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+
+        align-items: center;
+        justify-content: center;
+
+        padding: 10px 0 2px;
+      }
+
+      .circle {
+        width: auto;
+        height: 100%;
+        aspect-ratio: 1 / 1;
+        background:
+          radial-gradient(
+            circle at 30% 25%,
+            rgba(255, 255, 255, 0.24),
+            transparent 40%
+          ),
+          linear-gradient(180deg, var(--blue), var(--blue2));
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+        margin-top: 0;
+        border-radius: 50%;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .circle--red {
+        background:
+          radial-gradient(
+            circle at 30% 25%,
+            rgba(255, 255, 255, 0.24),
+            transparent 40%
+          ),
+          linear-gradient(180deg, var(--red), #a80020);
+      }
+
+      .circle:after {
+        content: "";
+        position: absolute;
+        inset: -40%;
+        background: conic-gradient(
+          from 90deg,
+          rgba(255, 255, 255, 0),
+          rgba(255, 255, 255, 0.18),
+          rgba(255, 255, 255, 0)
+        );
+        transform: rotate(0deg);
+        opacity: 0.6;
+        transition: opacity 0.15s ease;
+      }
+
+      .circle.pulse {
+        transform: scale(1.01);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.14),
+          0 22px 70px rgba(47, 107, 255, 0.32),
+          0 0 0 18px rgba(47, 107, 255, 0.1);
+      }
+
+      .pulse--red {
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.16),
+          0 22px 70px rgba(255, 43, 74, 0.28),
+          0 0 0 18px rgba(255, 43, 74, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h2>Интервальный таймер</h2>
+      </header>
+
+      <div class="panel">
+        <div class="row">
+          <label>
+            <span class="field">
+              <input id="minutesInput" type="number" min="0.01" step="0.01"
+                value="0.1" aria-label="Минуты" />
+              <span class="unit">минуты</span>
+            </span>
+          </label>
+
+          <div class="actions">
+            <button id="startBtn">Старт</button>
+            <button id="stopBtn">Стоп</button>
+          </div>
+
+          <div class="soundBlock">
+            <div class="volume" id="volumeGroup">
+              <button id="soundToggle" class="iconBtn" type="button"
+                aria-pressed="true" title="Выключить звук">🔊</button>
+              <span class="sliderWrap">
+                <input id="volumeSlider" type="range" min="0" max="100" step="5"
+                  value="70" aria-label="Громкость сигнала" />
+                <span class="ticks" aria-hidden="true"></span>
+              </span>
+              <span class="volValue" id="volumeValue">70%</span>
+            </div>
+
+            <div class="signalRow">
+              <label class="signalLabel" for="signalSelect">Сигнал</label>
+              <select id="signalSelect"></select>
+              <button id="previewBtn" type="button"
+                title="Прослушать выбранный сигнал">▶ Прослушать</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="countdownWrap">
+          <div id="countdown" class="countdown">—:—:—</div>
+        </div>
+      </div>
+
+      <div class="panel right">
+        <div class="orbWrap">
+          <div class="circle" id="circle" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const minutesInput = $("minutesInput");
+      const startBtn = $("startBtn");
+      const stopBtn = $("stopBtn");
+
+      const circle = $("circle");
+      const countdownEl = $("countdown");
+      const soundToggle = $("soundToggle");
+      const volumeGroup = $("volumeGroup");
+      const volumeSlider = $("volumeSlider");
+      const volumeValue = $("volumeValue");
+      const signalSelect = $("signalSelect");
+      const previewBtn = $("previewBtn");
+
+      let intervalMs = 0;
+      let nextEndTime = 0;
+      let loopId = null;
+      let soundOn = true;
+
+      // Audio: 6 вариантов уведомления синтезируются на лету через Web
+      // Audio API (осцилляторы) — внешних звуковых файлов нет,
+      // проект целиком в одном index.html. Выбор хранится в localStorage.
+      const FADE_INTERRUPT_MS = 250; // затухание при прерывании/выключении звука
+
+      let audioCtx = null;
+      let activeMaster = null; // общий GainNode активного сигнала
+      let activeSources = []; // источники активного сигнала
+
+      const VOLUME_KEY = "intervalTimer.volume";
+      const VOLUME_DEFAULT = 70;
+
+      function getVolume() {
+        const raw = Number(volumeSlider.value);
+        return Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : VOLUME_DEFAULT;
+      }
+
+      // Создаём/будим AudioContext в пользовательском жесте (клик),
+      // иначе контекст останется suspended и звук не будет слышен
+      function tryInitWebAudio() {
+        if (audioCtx) {
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return true;
+        }
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return false;
+          audioCtx = new Ctx();
+          return true;
+        } catch {
+          audioCtx = null;
+          return false;
+        }
+      }
+
+      function applyVolumeToAudio() {
+        if (activeMaster && audioCtx) {
+          try {
+            activeMaster.gain.value = getVolume() / 100;
+          } catch {}
+        }
+      }
+
+      // Плавно гасим активный сигнал (при перезапуске или выключении звука)
+      function fadeOutActive(durationMs = FADE_INTERRUPT_MS) {
+        if (!audioCtx || !activeMaster) return;
+        const now = audioCtx.currentTime;
+        const fadeSec = Math.max(0.01, durationMs / 1000);
+
+        try {
+          activeMaster.gain.cancelScheduledValues(now);
+          activeMaster.gain.setValueAtTime(activeMaster.gain.value, now);
+          activeMaster.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+        } catch {}
+
+        for (const src of activeSources) {
+          try {
+            src.stop(now + fadeSec + 0.02);
+          } catch {}
+        }
+
+        const master = activeMaster;
+        setTimeout(() => {
+          try {
+            master.disconnect();
+          } catch {}
+        }, (fadeSec + 0.1) * 1000);
+
+        activeMaster = null;
+        activeSources = [];
+      }
+
+      function syncVolumeUi() {
+        const vol = getVolume();
+        volumeSlider.style.setProperty("--vol", `${vol}%`);
+        volumeValue.textContent = `${vol}%`;
+
+        volumeGroup.classList.toggle("is-disabled", !soundOn);
+        volumeSlider.disabled = !soundOn;
+      }
+
+      function restoreVolume() {
+        try {
+          const raw = localStorage.getItem(VOLUME_KEY);
+          const stored = raw === null ? NaN : Number(raw);
+          if (Number.isFinite(stored) && stored >= 0 && stored <= 100) {
+            volumeSlider.value = String(Math.round(stored / 5) * 5);
+          }
+        } catch {}
+        syncVolumeUi();
+      }
+
+      function parseIntervalMs() {
+        const minutes = Number(minutesInput.value);
+        return Number.isFinite(minutes) && minutes > 0
+          ? minutes * 60 * 1000
+          : null;
+      }
+
+      function formatHMS(ms) {
+        const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(
+          2,
+          "0",
+        );
+        const s = String(totalSeconds % 60).padStart(2, "0");
+        return `${h}:${m}:${s}`;
+      }
+
+      // ---------- Варианты сигнала (все синтезируются, без файлов) ----------
+
+      // Универсальная нота: осциллятор + огибающая атака/затухание.
+      // Возвращает время окончания ноты (в секундах контекста).
+      function tone(
+        ctx,
+        dest,
+        sources,
+        t0,
+        freq,
+        level,
+        attackSec,
+        decaySec,
+        type = "sine",
+      ) {
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.value = freq;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(level, t0 + attackSec); // атака
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + attackSec + decaySec); // затухание
+
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start(t0);
+        osc.stop(t0 + attackSec + decaySec + 0.05);
+        sources.push(osc);
+        return t0 + attackSec + decaySec;
+      }
+
+      // Равномерная последовательность нот: [смещение (сек), частота (Гц),
+      // громкость, атака (сек), затухание (сек)]; последняя нота — длиннее
+      const seq = (freqs, step, level, attack, decay, decayLast) =>
+        freqs.map((f, i) => [
+          i * step,
+          f,
+          level,
+          attack,
+          i === freqs.length - 1 ? decayLast : decay,
+        ]);
+
+      // Проигрывает notes-последовательность; возвращает время конца сигнала
+      function playSeq(ctx, dest, t0, sources, notes) {
+        let end = 0;
+        for (const [dt, freq, level, attack, decay] of notes) {
+          end = Math.max(
+            end,
+            tone(ctx, dest, sources, t0 + dt, freq, level, attack, decay),
+          );
+        }
+        return end;
+      }
+
+      // 6 вариантов уведомления: id — для localStorage, name — для списка,
+      // notes — [смещение (сек), частота (Гц), громкость, атака, затухание]
+      const SIGNALS = [
+        {
+          id: "arpeggio",
+          name: "Восходящее арпеджио",
+          notes: seq([440, 523.25, 659.25, 880], 0.09, 0.42, 0.015, 0.5, 1.4), // A4 C5 E5 A5
+        },
+        {
+          id: "threeUp",
+          name: "Три ноты вверх",
+          notes: [
+            [0, 523.25, 0.42, 0.015, 0.5], // C5
+            [0.12, 659.25, 0.42, 0.015, 0.5], // E5
+            [0.24, 784, 0.45, 0.015, 1.3], // G5
+          ],
+        },
+        {
+          id: "pentatonic",
+          name: "Пентатоника",
+          notes: seq(
+            [523.25, 587.33, 659.25, 784, 1046.5],
+            0.1,
+            0.4,
+            0.015,
+            0.45,
+            1.5,
+          ), // C5 D5 E5 G5 C6
+        },
+        {
+          id: "scaleRun",
+          name: "Мягкая гамма",
+          notes: seq(
+            [523.25, 587.33, 659.25, 698.46, 784],
+            0.08,
+            0.38,
+            0.015,
+            0.4,
+            1.4,
+          ), // C5 D5 E5 F5 G5
+        },
+        {
+          id: "question",
+          name: "Вопрос-ответ",
+          notes: [
+            [0, 659.25, 0.4, 0.015, 0.4], // E5
+            [0.14, 880, 0.4, 0.015, 0.4], // A5 — «вопрос»
+            [0.4, 784, 0.42, 0.015, 0.4], // G5
+            [0.54, 523.25, 0.45, 0.015, 1.3], // C5 — «ответ»
+          ],
+        },
+        {
+          id: "trill",
+          name: "Трель",
+          notes: seq(
+            [1318.5, 1568, 1318.5, 1568, 1318.5],
+            0.09,
+            0.38,
+            0.01,
+            0.3,
+            1.2,
+          ), // E6 G6
+        },
+      ];
+
+      const SIGNAL_KEY = "intervalTimer.signal";
+      const DEFAULT_SIGNAL_ID = "arpeggio";
+
+      function getSelectedSignal() {
+        return (
+          SIGNALS.find((s) => s.id === signalSelect.value) ||
+          SIGNALS.find((s) => s.id === DEFAULT_SIGNAL_ID) ||
+          SIGNALS[0]
+        );
+      }
+
+      function playSignal() {
+        if (!soundOn) return;
+        playSelectedSignal();
+      }
+
+      // Запускает выбранный сигнал (таймером и кнопкой «Прослушать»)
+      function playSelectedSignal() {
+        const vol = getVolume();
+        if (vol <= 0) return;
+
+        // Синтез через Web Audio: контекст должен быть разбужен кликом
+        if (!tryInitWebAudio()) return;
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+
+        // если предыдущий сигнал ещё играет — плавно его гасим
+        fadeOutActive();
+
+        const ctx = audioCtx;
+        const now = ctx.currentTime;
+
+        const master = ctx.createGain();
+        master.gain.value = vol / 100;
+        master.connect(ctx.destination);
+
+        const sources = [];
+        const end = playSeq(ctx, master, now, sources, getSelectedSignal().notes);
+
+        activeMaster = master;
+        activeSources = sources;
+
+        // автоочистка, когда сигнал полностью доиграл
+        setTimeout(() => {
+          if (activeMaster === master) {
+            activeMaster = null;
+            activeSources = [];
+          }
+          try {
+            master.disconnect();
+          } catch {}
+        }, (end - now + 0.3) * 1000);
+      }
+
+      function restoreSignal() {
+        try {
+          const stored = localStorage.getItem(SIGNAL_KEY);
+          signalSelect.value = SIGNALS.some((s) => s.id === stored)
+            ? stored
+            : DEFAULT_SIGNAL_ID;
+        } catch {
+          signalSelect.value = DEFAULT_SIGNAL_ID;
+        }
+      }
+
+      function renderCountdown() {
+        countdownEl.textContent = nextEndTime
+          ? formatHMS(nextEndTime - Date.now())
+          : "—:—:—";
+      }
+
+      // Возвращает кружок в спокойное синее состояние
+      function resetCircle() {
+        circle.classList.remove("circle--red", "pulse", "pulse--red");
+      }
+
+      function flashRed(times = 3, blinkIntervalMs = 420) {
+        let done = 0;
+        resetCircle();
+
+        const timer = setInterval(() => {
+          done++;
+          circle.classList.add("circle--red", "pulse", "pulse--red");
+          setTimeout(resetCircle, Math.floor(blinkIntervalMs / 2));
+          if (done >= times) clearInterval(timer);
+        }, blinkIntervalMs);
+      }
+
+      function onIntervalEnd() {
+        playSignal();
+        nextEndTime = Date.now() + intervalMs;
+        flashRed(3);
+      }
+
+      function loop() {
+        if (!nextEndTime) return;
+        if (Date.now() >= nextEndTime) onIntervalEnd();
+        renderCountdown();
+      }
+
+      function startLoop() {
+        if (loopId) return;
+        loopId = setInterval(loop, 100);
+      }
+
+      function stopAll() {
+        clearInterval(loopId);
+        loopId = null;
+        nextEndTime = 0;
+        intervalMs = 0;
+      }
+
+      startBtn.addEventListener("click", () => {
+        const ms = parseIntervalMs();
+        if (ms === null) {
+          alert("Введите корректное количество минут (больше 0).");
+          return;
+        }
+
+        stopAll();
+
+        intervalMs = ms;
+        nextEndTime = Date.now() + intervalMs;
+
+        resetCircle();
+
+        renderCountdown();
+
+        startLoop();
+      });
+
+      stopBtn.addEventListener("click", () => {
+        stopAll();
+        countdownEl.textContent = "—:—:—";
+        resetCircle();
+      });
+
+      volumeSlider.addEventListener("input", () => {
+        syncVolumeUi();
+        applyVolumeToAudio();
+        try {
+          localStorage.setItem(VOLUME_KEY, String(getVolume()));
+        } catch {}
+      });
+
+      soundToggle.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundToggle.textContent = soundOn ? "🔊" : "🔇";
+        soundToggle.setAttribute("aria-pressed", String(soundOn));
+        soundToggle.title = soundOn ? "Выключить звук" : "Включить звук";
+        syncVolumeUi();
+        if (!soundOn) {
+          fadeOutActive();
+        }
+      });
+
+      // Заполняем выпадающий список вариантами сигнала
+      for (const s of SIGNALS) {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.name;
+        signalSelect.appendChild(opt);
+      }
+
+      signalSelect.addEventListener("change", () => {
+        try {
+          localStorage.setItem(SIGNAL_KEY, signalSelect.value);
+        } catch {}
+        playSelectedSignal(); // сразу слышим выбранный вариант
+      });
+
+      previewBtn.addEventListener("click", () => {
+        playSelectedSignal();
+      });
+
+      // Прогреваем Web Audio в первом пользовательском жесте,
+      // иначе AudioContext останется suspended и звук пропадёт
+      document.addEventListener("pointerdown", tryInitWebAudio, {
+        once: true,
+      });
+
+      restoreVolume();
+      restoreSignal();
+    </script>
+  </body>
+</html>
